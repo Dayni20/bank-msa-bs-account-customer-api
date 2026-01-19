@@ -61,7 +61,6 @@ dependencies {
 
 
     // dependency from optimus
-    compileOnly group: "org.projectlombok" , name: "lombok" , version: ""
     implementation group: "org.mapstruct" , name: "mapstruct" , version: "1.6.2"
     annotationProcessor group: "org.mapstruct" , name: "mapstruct-processor" , version: "1.6.2"
 
@@ -78,6 +77,7 @@ dependencies {
     implementation 'jakarta.servlet:jakarta.servlet-api:6.0.0'
     implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'com.itextpdf:itext7-core:7.2.5'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
 }
 
 tasks.register('buildSpringServer', GenerateTask) {

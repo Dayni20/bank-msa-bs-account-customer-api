@@ -41,7 +41,6 @@ public class MovementServiceImpl implements MovementService {
                     .orElseThrow(() -> new ResourceNotFoundException(String.format(Constants.ERR_ACCOUNT_NOT_FOUND_NUMBER, movement.getAccountNumber())));
             movement.setAccountId(account.getAccountId());
         }
-        
         Account account = accountRepositoryPort.findById(movement.getAccountId())
                 .orElseThrow(() -> new ResourceNotFoundException(String.format(Constants.ERR_ACCOUNT_NOT_FOUND_ID, movement.getAccountId())));
 
@@ -52,11 +51,11 @@ public class MovementServiceImpl implements MovementService {
         BigDecimal currentBalance = getCurrentAccountBalance(movement.getAccountId());
         BigDecimal newBalance;
         
-        if ("CREDIT".equals(movement.getMovementType())) {
-            newBalance = currentBalance.add(movement.getValue());
-        } else if ("DEBIT".equals(movement.getMovementType())) {
-            newBalance = currentBalance.subtract(movement.getValue());
-            
+        if ("CREDIT".equals(movement.getTransactionType())) {
+            newBalance = currentBalance.add(movement.getAmount());
+        } else if ("DEBIT".equals(movement.getTransactionType())) {
+            newBalance = currentBalance.subtract(movement.getAmount());
+
             if (newBalance.compareTo(BigDecimal.ZERO) < 0) {
                 throw new InsufficientFundsException(String.format(Constants.ERR_INSUFFICIENT_FUNDS, currentBalance));
             }
@@ -64,8 +63,8 @@ public class MovementServiceImpl implements MovementService {
             throw new ValidationException(Constants.ERR_INVALID_MOVEMENT_TYPE);
         }
         
-        movement.setAvailableBalance(newBalance);
-        
+        movement.setFinalAmount(newBalance);
+
         Movement savedMovement = movementRepositoryPort.save(movement);
         
         return movementRepositoryPort.findById(savedMovement.getMovementId())
@@ -80,30 +79,22 @@ public class MovementServiceImpl implements MovementService {
                 .orElseThrow(() -> new ResourceNotFoundException(String.format(Constants.ERR_ACCOUNT_NOT_FOUND_ID, existingMovement.getAccountId())));
 
         existingMovement.setDate(movement.getDate());
-        existingMovement.setMovementType(movement.getMovementType());
-        existingMovement.setValue(movement.getValue());
-        
-        BigDecimal initialBalance = BigDecimal.valueOf(account.getInitialBalance());
+        existingMovement.setTransactionType(movement.getTransactionType());
+        existingMovement.setAmount(movement.getAmount());
+
+        BigDecimal initialAmount = account.getInitialAmount();
         BigDecimal newBalance;
-        if ("CREDIT".equals(existingMovement.getMovementType())) {
-            newBalance = initialBalance.add(existingMovement.getValue());
+        if ("CREDIT".equals(existingMovement.getTransactionType())) {
+            newBalance = initialAmount.add(existingMovement.getAmount());
         } else {
-            newBalance = initialBalance.subtract(existingMovement.getValue());
+            newBalance = initialAmount.subtract(existingMovement.getAmount());
         }
-        existingMovement.setAvailableBalance(newBalance);
-        
+        existingMovement.setFinalAmount(newBalance);
+
         Movement savedMovement = movementRepositoryPort.save(existingMovement);
         
         return movementRepositoryPort.findById(savedMovement.getMovementId())
                 .orElseThrow(() -> new ResourceNotFoundException("Error retrieving updated movement"));
-    }
-
-    @Override
-    public void deleteMovement(Integer movementId) {
-        Movement existingMovement = movementRepositoryPort.findById(movementId)
-                .orElseThrow(() -> new ResourceNotFoundException(String.format(Constants.ERR_MOVEMENT_NOT_FOUND, movementId)));
-
-        movementRepositoryPort.deleteById(movementId);
     }
 
     @Override
@@ -116,9 +107,9 @@ public class MovementServiceImpl implements MovementService {
         if (movements.isEmpty()) {
             Account account = accountRepositoryPort.findById(accountId)
                     .orElseThrow(() -> new ResourceNotFoundException(Constants.ERR_ACCOUNT_NOT_FOUND_ID));
-            return BigDecimal.valueOf(account.getInitialBalance());
+            return account.getInitialAmount();
         } else {
-            return movements.get(movements.size() - 1).getAvailableBalance();
+            return movements.get(movements.size() - 1).getFinalAmount();
         }
     }
 }

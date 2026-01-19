@@ -16,8 +16,8 @@ public class Movement {
     private Integer movementId;
     private Integer accountId;
     private LocalDateTime date;
-    private String movementType;
-    private BigDecimal value;
-    private BigDecimal availableBalance;
+    private String transactionType;
+    private BigDecimal amount;
+    private BigDecimal finalAmount;
     private String accountNumber;
 }

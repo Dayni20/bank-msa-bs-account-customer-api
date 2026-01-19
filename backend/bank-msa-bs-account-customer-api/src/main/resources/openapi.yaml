@@ -200,7 +200,7 @@ paths:
       operationId: createMovement
       description: >
         Credits must be positive; debits must be negative.
-        The available balance must be stored on each transaction.
+        The finalAmount (resulting account balance) must be stored on each transaction.
         If a debit would make the balance negative, return INSUFFICIENT_FUNDS.
       requestBody:
         required: true
@@ -296,7 +296,7 @@ paths:
         - name: customerId
           in: query
           required: true
-          schema: { type: string }
+          schema: { type: integer }
         - name: startDate
           in: query
           required: true
@@ -333,7 +333,7 @@ paths:
         - name: customerId
           in: query
           required: true
-          schema: { type: string }
+          schema: { type: integer }
         - name: startDate
           in: query
           required: true
@@ -346,12 +346,15 @@ paths:
           schema: { type: string, format: date }
       responses:
         '200':
-          description: PDF file
+          description: PDF file as base64 JSON
           content:
-            application/pdf:
+            application/json:
               schema:
-                type: string
-                format: binary
+                type: object
+                properties:
+                  pdfBase64:
+                    type: string
+                    description: Base64-encoded PDF
         '400':
           description: Bad Request
           content:
@@ -368,10 +371,22 @@ components:
     Person:
       type: object
       properties:
+        id:
+          type: integer
+          description: Primary key (PK) of the person
         name:            { type: string }
+        gender:
+          type: string
+          description: Gender of the person (e.g., M, F, OTHER)
+        age:
+          type: integer
+          minimum: 0
+        identification:
+          type: string
+          description: Unique identification (national id, cedula, etc.)
         address:         { type: string }
         phone:           { type: string }
-      required: [name, address, phone]
+      required: [name, identification, address, phone]
 
     CustomerRequest:
       type: object
@@ -382,11 +397,23 @@ components:
           minLength: 4
           maxLength: 20
           pattern: ^[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+$
+        identification:
+          type: string
+          description: Identificación del cliente
+          minLength: 1
+          maxLength: 10
+          pattern: ^[0-9]+$
+        gender:
+          type: string
+          description: Género del cliente
+        age:
+          type: integer
+          minimum: 0
         address:
           type: string
           description: Dirección del cliente
           minLength: 3
-          maxLength: 20
+          maxLength: 60
         phone:
           type: string
           description: Teléfono del cliente
@@ -397,12 +424,13 @@ components:
           type: string
           description: Contraseña del cliente
           minLength: 4
-          maxLength: 10
+          maxLength: 100
         status:
           type: boolean
           description: Estado del cliente (activo o inactivo)
       required:
         - name
+        - identification
         - address
         - phone
         - password
@@ -416,28 +444,30 @@ components:
             customerId: { type: integer }
             password:   { type: string }
             status:    { type: boolean }
-          required: [customerId,password, status]
+          required: [customerId, password, status]
 
     AccountBaseRequest:
       type: object
       properties:
-        accountNumber:   { type: string }
         accountType:
           type: string
           enum: [SAVINGS, CHECKING]
           description: Tipo de cuenta (Ahorros o Corriente)
-        initialBalance:  { type: number, format: double }
+        initialAmount:
+          type: string
+          format: decimal
+          description: Valor inicial como BigDecimal
         status:
           type: boolean
           description: Estado de la cuenta (true o false)
-      required: [accountNumber, accountType, initialBalance, status]
+      required: [accountType, initialAmount, status]
 
     AccountCreateRequest:
       allOf:
         - $ref: '#/components/schemas/AccountBaseRequest'
         - type: object
           properties:
-            customerId: { type: string }
+            customerId: { type: integer }
           required: [customerId]
 
     AccountUpdateRequest:
@@ -450,22 +480,22 @@ components:
         accountId:       { type: integer }
         accountNumber:   { type: string }
         accountType:     { type: string }
-        initialBalance:  { type: number, format: double }
+        initialAmount:   { type: string, format: decimal }
         status:         { type: boolean }
-        customerId:      { type: string }
+        customerId:      { type: integer }
         customerName:    { type: string }
-      required: [accountId, accountNumber, accountType, initialBalance, status, customerId, customerName]
+      required: [accountId, accountNumber, accountType, initialAmount, status, customerId, customerName]
 
     TransactionRequest:
       type: object
       properties:
         accountNumber:    { type: string }
         date:             { type: string, format: date }
-        transactionType:
+        transactionType:  
           type: string
           enum: [CREDIT, DEBIT]
           description: Tipo de movimiento (CREDIT para depósitos, DEBIT para retiros)
-        amount:           { type: number, format: double, description: 'Valor positivo para movimientos' }
+        amount:           { type: string, format: decimal, description: 'Valor positivo para movimientos' }
       required: [accountNumber, date, transactionType, amount]
 
     TransactionResponse:
@@ -475,9 +505,9 @@ components:
         accountNumber:    { type: string }
         date:             { type: string, format: date }
         transactionType:  { type: string, enum: [CREDIT, DEBIT] }
-        amount:           { type: number, format: double }
-        availableBalance: { type: number, format: double }
-      required: [movementId, accountNumber, date, transactionType, amount, availableBalance]
+        amount:           { type: string, format: decimal }
+        finalAmount:      { type: string, format: decimal }
+      required: [movementId, accountNumber, date, transactionType, amount, finalAmount]
 
     AccountStatement:
       type: object
@@ -485,7 +515,7 @@ components:
         customer:
           type: object
           properties:
-            customerId: { type: string }
+            customerId: { type: integer }
             name:       { type: string }
         dateRange:
           type: object
@@ -499,7 +529,7 @@ components:
             properties:
               accountNumber:   { type: string }
               accountType:     { type: string }
-              initialBalance:  { type: number, format: double }
+              initialAmount:   { type: string, format: decimal }
               transactions:
                 type: array
                 items:
@@ -507,13 +537,13 @@ components:
                   properties:
                     date:             { type: string, format: date }
                     transactionType:  { type: string, enum: [CREDIT, DEBIT] }
-                    amount:           { type: number, format: double }
-                    availableBalance: { type: number, format: double }
+                    amount:           { type: string, format: decimal }
+                    finalAmount:      { type: string, format: decimal }
               totals:
                 type: object
                 properties:
-                  totalDebits:  { type: number, format: double }
-                  totalCredits: { type: number, format: double }
+                  totalDebits:  { type: string, format: decimal }
+                  totalCredits: { type: string, format: decimal }
         pdfBase64:
           type: string
           description: Base64-encoded PDF of the statement

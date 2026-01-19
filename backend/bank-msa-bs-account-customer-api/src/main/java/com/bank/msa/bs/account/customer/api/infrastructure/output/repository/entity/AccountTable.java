@@ -25,8 +25,8 @@ public class AccountTable {
     @Column(name = "account_type", nullable = false)
     private String accountType;
 
-    @Column(name = "initial_balance", nullable = false)
-    private BigDecimal initialBalance;
+    @Column(name = "initial_amount", nullable = false)
+    private BigDecimal initialAmount;
 
     @Column(name = "status", nullable = false)
     private Boolean status;

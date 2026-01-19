@@ -19,7 +19,7 @@ public class CustomerServiceImpl implements CustomerService {
 
     @Override
     public Customer createCustomer(Customer customer) {
-    return customerRepositoryPort.save(customer);
+        return customerRepositoryPort.save(customer);
     }
 
     @Override

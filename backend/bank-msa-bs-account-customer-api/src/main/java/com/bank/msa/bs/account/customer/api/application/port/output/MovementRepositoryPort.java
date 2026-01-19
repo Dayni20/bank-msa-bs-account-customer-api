@@ -9,6 +9,5 @@ public interface MovementRepositoryPort {
     List<Movement> findAll();
     Optional<Movement> findById(Integer movementId);
     Movement save(Movement movement);
-    void deleteById(Integer movementId);
     List<Movement> findByAccountId(Integer accountId);
 }

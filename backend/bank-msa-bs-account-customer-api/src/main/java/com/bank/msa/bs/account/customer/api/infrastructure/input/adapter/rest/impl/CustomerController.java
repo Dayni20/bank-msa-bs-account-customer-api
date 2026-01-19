@@ -1,6 +1,7 @@
 package com.bank.msa.bs.account.customer.api.infrastructure.input.adapter.rest.impl;
 
 import com.bank.msa.bs.account.customer.api.application.port.input.CustomerService;
+import com.bank.msa.bs.account.customer.api.domain.Customer;
 import com.bank.msa.bs.account.customer.api.infrastructure.input.adapter.rest.CustomersApi;
 import com.bank.msa.bs.account.customer.api.infrastructure.input.adapter.rest.models.CustomerRequest;
 import com.bank.msa.bs.account.customer.api.infrastructure.input.adapter.rest.models.CustomerResponse;
@@ -25,12 +26,13 @@ public class CustomerController implements CustomersApi {
     }
 
     @Override
-    public ResponseEntity<CustomerResponse> createCustomer(CustomerRequest customerRequest) {
-        var customer = customerMapper.toDomain(customerRequest);
-        var created = customerService.createCustomer(customer);
-        var response = customerMapper.toResponse(created);
-        return ResponseEntity.ok(response);
+    public ResponseEntity<CustomerResponse> createCustomer( CustomerRequest customerRequest) {
+        Customer customer = customerMapper.toDomain(customerRequest);
+        Customer created = customerService.createCustomer(customer);
+        CustomerResponse response = customerMapper.toResponse(created);
+        return ResponseEntity.status(201).body(response);
     }
+
 
     @Override
     public ResponseEntity<Void> deleteCustomer(Integer customerId) {

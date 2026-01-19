@@ -9,6 +9,5 @@ public interface MovementService {
     Movement getMovementById(Integer movementId);
     Movement createMovement(Movement movement);
     Movement updateMovement(Integer movementId, Movement movement);
-    void deleteMovement(Integer movementId);
     List<Movement> getMovementsByAccountId(Integer accountId);
 }

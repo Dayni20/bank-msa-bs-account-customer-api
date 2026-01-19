@@ -31,11 +31,8 @@ public class AccountController implements AccountsApi {
     @Override
     public ResponseEntity<AccountResponse> createAccount(AccountCreateRequest accountCreateRequest) {
         Account account = accountMapper.toDomainFromCreate(accountCreateRequest);
-
         Account created = accountService.createAccount(account);
-
         AccountResponse response = accountMapper.toResponse(created);
-
         return ResponseEntity.ok(response);
     }
 

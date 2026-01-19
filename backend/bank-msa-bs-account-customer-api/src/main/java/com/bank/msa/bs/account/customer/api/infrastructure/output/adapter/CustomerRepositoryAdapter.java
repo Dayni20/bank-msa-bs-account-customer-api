@@ -2,6 +2,7 @@ package com.bank.msa.bs.account.customer.api.infrastructure.output.adapter;
 
 import com.bank.msa.bs.account.customer.api.application.port.output.CustomerRepositoryPort;
 import com.bank.msa.bs.account.customer.api.domain.Customer;
+import com.bank.msa.bs.account.customer.api.domain.exception.BusinessException;
 import com.bank.msa.bs.account.customer.api.infrastructure.input.adapter.rest.mapper.CustomerMapper;
 import com.bank.msa.bs.account.customer.api.infrastructure.output.repository.CustomerJpaRepository;
 import com.bank.msa.bs.account.customer.api.infrastructure.output.repository.PersonJpaRepository;
@@ -35,6 +36,11 @@ public class CustomerRepositoryAdapter implements CustomerRepositoryPort {
 
     @Override
     public Customer save(Customer customer) {
+        String identification = customer.getIdentification();
+        if (identification != null && personRepository.existsByIdentification(identification)) {
+            throw new BusinessException("400","Identificación ya existe");
+        }
+
         CustomerTable entity = customerMapper.toEntity(customer);
         entity.setPassword(passwordHasher.hash(customer.getPassword()));
         var persistedPerson = personRepository.save(entity.getPerson());
@@ -50,6 +56,8 @@ public class CustomerRepositoryAdapter implements CustomerRepositoryPort {
         person.setName(customer.getName());
         person.setAddress(customer.getAddress());
         person.setPhone(customer.getPhone());
+        person.setGender(customer.getGender());
+        person.setAge(customer.getAge());
         existing.setPassword(passwordHasher.hash(customer.getPassword()));
         existing.setStatus(customer.getStatus());
         CustomerTable updated = customerRepository.save(existing);
@@ -58,6 +66,9 @@ public class CustomerRepositoryAdapter implements CustomerRepositoryPort {
 
     @Override
     public void deleteById(Integer customerId) {
-        customerRepository.deleteById(customerId);
+        customerRepository.findById(customerId).ifPresent(customer -> {
+            customer.setStatus(false);
+            customerRepository.save(customer);
+        });
     }
 }

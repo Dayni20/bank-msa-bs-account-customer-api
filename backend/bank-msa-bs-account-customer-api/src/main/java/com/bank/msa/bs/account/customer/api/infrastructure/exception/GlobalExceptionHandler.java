@@ -65,12 +65,12 @@ public class GlobalExceptionHandler {
         log.error("Validation error in request: {}", ex.getMessage());
 
         String errorMessage = ex.getBindingResult().getFieldErrors().stream()
-                .map(error -> error.getDefaultMessage())
-                .findFirst()
-                .orElse("Datos de entrada inválidos");
+            .map(error -> error.getField() + ": " + error.getDefaultMessage())
+            .findFirst()
+            .orElse("Datos de entrada inválidos");
 
         Map<String, Object> body = new HashMap<>();
-        body.put("code", "VALIDATION_ERROR");
+        body.put("code", "400");
         body.put("message", errorMessage);
 
         return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
@@ -97,4 +97,5 @@ public class GlobalExceptionHandler {
 
         return new ResponseEntity<>(body, HttpStatus.INTERNAL_SERVER_ERROR);
     }
+
 }

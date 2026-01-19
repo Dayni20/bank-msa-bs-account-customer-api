@@ -36,7 +36,7 @@ class CustomerControllerTest {
         when(customerService.createCustomer(domain)).thenReturn(domain);
         when(customerMapper.toResponse(domain)).thenReturn(response);
         ResponseEntity<CustomerResponse> result = customerController.createCustomer(request);
-        assertEquals(200, result.getStatusCodeValue());
+        assertEquals(201, result.getStatusCodeValue());
         assertEquals(response, result.getBody());
     }
 

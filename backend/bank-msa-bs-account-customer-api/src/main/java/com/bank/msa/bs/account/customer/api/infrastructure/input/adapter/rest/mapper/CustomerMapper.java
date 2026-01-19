@@ -12,19 +12,24 @@ import org.mapstruct.factory.Mappers;
 public interface CustomerMapper {
     CustomerMapper INSTANCE = Mappers.getMapper(CustomerMapper.class);
 
+
     Customer toDomain(CustomerRequest request);
 
     CustomerResponse toResponse(Customer domain);
-    
+
     @Mapping(target = "person.name", source = "name")
     @Mapping(target = "person.address", source = "address")
     @Mapping(target = "person.phone", source = "phone")
-    @Mapping(target = "password", source = "password")
-    @Mapping(target = "status", source = "status")
+    @Mapping(target = "person.gender", source = "gender")
+    @Mapping(target = "person.age", source = "age")
+    @Mapping(target = "person.identification", source = "identification")
     CustomerTable toEntity(Customer domain);
 
     @Mapping(target = "name", source = "person.name")
     @Mapping(target = "address", source = "person.address")
     @Mapping(target = "phone", source = "person.phone")
+    @Mapping(target = "gender", source = "person.gender")
+    @Mapping(target = "age", source = "person.age")
+    @Mapping(target = "identification", source = "person.identification")
     Customer toDomain(CustomerTable entity);
 }

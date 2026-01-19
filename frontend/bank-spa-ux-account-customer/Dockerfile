@@ -1,29 +1,11 @@
-# Etapa de construcción
-FROM node:16 AS build-stage
-
-# Establecer el directorio de trabajo
+# Etapa de build
+FROM node:20 AS build
 WORKDIR /app
-
-# Copiar los archivos necesarios
-COPY package.json package-lock.json ./
-
-# Instalar dependencias
-RUN npm install
-
-# Copiar el resto de los archivos
 COPY . .
+RUN npm install
+RUN npm run build -- --output-path=dist
 
-# Construir la aplicación
-RUN npm run build
-
-# Etapa de producción
-FROM nginx:alpine AS production-stage
-
-# Copiar los archivos estáticos generados
-COPY --from=build-stage /app/build /usr/share/nginx/html
-
-# Exponer el puerto
+FROM nginx:alpine
+COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 80
-
-# Comando para iniciar Nginx
 CMD ["nginx", "-g", "daemon off;"]

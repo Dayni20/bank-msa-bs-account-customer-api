@@ -13,24 +13,25 @@ public interface MovementMapper {
     MovementMapper INSTANCE = Mappers.getMapper(MovementMapper.class);
 
     @Mapping(target = "movementId", ignore = true)
-    @Mapping(target = "accountId", ignore = true) 
-    @Mapping(target = "availableBalance", ignore = true)
+    @Mapping(target = "accountId", ignore = true)
+    @Mapping(target = "finalAmount", ignore = true)
     @Mapping(target = "accountNumber", source = "accountNumber")
-    @Mapping(target = "movementType", source = "transactionType")
-    @Mapping(target = "value", source = "amount")
+    @Mapping(target = "transactionType", source = "transactionType")
+    @Mapping(target = "amount", source = "amount")
     Movement toDomainFromCreate(TransactionRequest request);
 
     @Mapping(target = "movementId", ignore = true)
     @Mapping(target = "accountId", ignore = true)
-    @Mapping(target = "availableBalance", ignore = true)
+    @Mapping(target = "finalAmount", ignore = true)
     @Mapping(target = "accountNumber", ignore = true)
-    @Mapping(target = "movementType", source = "transactionType")
-    @Mapping(target = "value", source = "amount")
+    @Mapping(target = "transactionType", source = "transactionType")
+    @Mapping(target = "amount", source = "amount")
     Movement toDomainFromUpdate(TransactionRequest request);
 
     @Mapping(target = "movementId", source = "movementId")
     @Mapping(target = "accountNumber", source = "accountNumber")
-    @Mapping(target = "transactionType", source = "movementType")
-    @Mapping(target = "amount", source = "value")
+    @Mapping(target = "transactionType", source = "transactionType")
+    @Mapping(target = "amount", source = "amount")
+    @Mapping(target = "finalAmount", source = "finalAmount")
     TransactionResponse toResponse(Movement domain);
 }

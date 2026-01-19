@@ -40,10 +40,6 @@ public class MovementRepositoryAdapter implements MovementRepositoryPort {
         return movementEntityMapper.toDomain(saved);
     }
 
-    @Override
-    public void deleteById(Integer movementId) {
-        movementJpaRepository.deleteById(movementId);
-    }
 
     @Override
     public List<Movement> findByAccountId(Integer accountId) {

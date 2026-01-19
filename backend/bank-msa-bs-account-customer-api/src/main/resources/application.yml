@@ -1,7 +1,7 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/bank_customer_db
-    username: dayni
+    url: jdbc:postgresql://localhost:5433/managment_customer_db
+    username: postgres
     password: 1024_Dayni
     driver-class-name: org.postgresql.Driver
 
@@ -13,4 +13,4 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
 server:
-  port: 8084
+  port: 8080

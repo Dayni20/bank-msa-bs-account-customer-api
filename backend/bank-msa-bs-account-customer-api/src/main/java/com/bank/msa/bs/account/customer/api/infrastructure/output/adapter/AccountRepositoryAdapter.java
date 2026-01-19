@@ -53,6 +53,9 @@ public class AccountRepositoryAdapter implements AccountRepositoryPort {
 
     @Override
     public void deleteById(Integer accountId) {
-        repository.deleteById(accountId);
+        repository.findById(accountId).ifPresent(account -> {
+            account.setStatus(false);
+            repository.save(account);
+        });
     }
 }

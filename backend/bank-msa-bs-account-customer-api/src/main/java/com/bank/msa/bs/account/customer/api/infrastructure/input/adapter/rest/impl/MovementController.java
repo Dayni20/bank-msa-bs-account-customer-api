@@ -36,12 +36,6 @@ public class MovementController implements MovementsApi {
     }
 
     @Override
-    public ResponseEntity<Void> deleteMovement(Integer movementId) {
-        movementService.deleteMovement(movementId);
-        return ResponseEntity.noContent().build();
-    }
-
-    @Override
     public ResponseEntity<TransactionResponse> getMovementById(Integer movementId) {
         Movement movement = movementService.getMovementById(movementId);
         TransactionResponse response = movementMapper.toResponse(movement);

@@ -29,12 +29,12 @@ public class MovementTable {
     @Column(name = "date", nullable = false)
     private LocalDateTime date;
     
-    @Column(name = "movement_type", nullable = false, length = 10)
-    private String movementType;
-    
-    @Column(name = "value", nullable = false, precision = 19, scale = 4)
-    private BigDecimal value;
-    
-    @Column(name = "available_balance", nullable = false, precision = 19, scale = 4)
-    private BigDecimal availableBalance;
+    @Column(name = "transaction_type", nullable = false, length = 10)
+    private String transactionType;
+
+    @Column(name = "amount", nullable = false, precision = 19, scale = 4)
+    private BigDecimal amount;
+
+    @Column(name = "final_amount", nullable = false, precision = 19, scale = 4)
+    private BigDecimal finalAmount;
 }

@@ -58,15 +58,11 @@ public class AccountServiceImpl implements AccountService {
             }
         }
         
-        existingAccount.setAccountNumber(account.getAccountNumber());
-        existingAccount.setAccountType(account.getAccountType());
-        existingAccount.setInitialBalance(account.getInitialBalance());
+       
         existingAccount.setStatus(account.getStatus());
-
         if (account.getCustomerName() != null) {
             existingAccount.setCustomerName(account.getCustomerName());
         }
-        
         return accountRepositoryPort.save(existingAccount);
     }
 

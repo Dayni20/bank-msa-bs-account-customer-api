@@ -21,6 +21,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayOutputStream;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Base64;
@@ -50,7 +51,7 @@ public class ReportServiceImpl implements ReportService {
             AccountStatement statement = new AccountStatement();
 
             AccountStatementCustomer stmtCustomer = new AccountStatementCustomer();
-            stmtCustomer.setCustomerId(customerId);
+            stmtCustomer.setCustomerId(Integer.valueOf(customerId));
             stmtCustomer.setName(customer.getName());
             statement.setCustomer(stmtCustomer);
 
@@ -64,7 +65,7 @@ public class ReportServiceImpl implements ReportService {
                 AccountStatementAccountsInner accountInfo = new AccountStatementAccountsInner();
                 accountInfo.setAccountNumber(account.getAccountNumber());
                 accountInfo.setAccountType(account.getAccountType());
-                accountInfo.setInitialBalance(account.getInitialBalance());
+                accountInfo.setInitialAmount(account.getInitialAmount());
 
                 List<Movement> movements = movementRepositoryPort.findByAccountId(account.getAccountId())
                         .stream()
@@ -79,15 +80,13 @@ public class ReportServiceImpl implements ReportService {
                             AccountStatementAccountsInnerTransactionsInner transaction =
                                 new AccountStatementAccountsInnerTransactionsInner();
                             transaction.setDate(movement.getDate().toLocalDate());
-                            transaction.setTransactionType(AccountStatementAccountsInnerTransactionsInner.TransactionTypeEnum.valueOf(movement.getMovementType()));
-                            double amount = movement.getValue().doubleValue();
-                            if ("DEBIT".equals(movement.getMovementType())) {
-                                amount = -Math.abs(amount);
-                            } else {
-                                amount = Math.abs(amount);
+                            transaction.setTransactionType(AccountStatementAccountsInnerTransactionsInner.TransactionTypeEnum.valueOf(movement.getTransactionType()));
+                            BigDecimal amount = movement.getAmount();
+                            if ("DEBIT".equals(movement.getTransactionType())) {
+                                amount = amount.negate();
                             }
                             transaction.setAmount(amount);
-                            transaction.setAvailableBalance(movement.getAvailableBalance().doubleValue());
+                            transaction.setFinalAmount(movement.getFinalAmount());
                             return transaction;
                         })
                         .collect(Collectors.toList());
@@ -95,15 +94,16 @@ public class ReportServiceImpl implements ReportService {
                 accountInfo.setTransactions(transactions);
 
                 AccountStatementAccountsInnerTotals totals = new AccountStatementAccountsInnerTotals();
-                double totalCredits = movements.stream()
-                        .filter(m -> "CREDIT".equals(m.getMovementType()))
-                        .mapToDouble(m -> m.getValue().doubleValue())
-                        .sum();
-                double totalDebits = movements.stream()
-                        .filter(m -> "DEBIT".equals(m.getMovementType()))
-                        .mapToDouble(m -> m.getValue().doubleValue())
-                        .sum();
+                BigDecimal totalCredits = movements.stream()
+                        .filter(m -> "CREDIT".equals(m.getTransactionType()))
+                        .map(Movement::getAmount)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
                 totals.setTotalCredits(totalCredits);
+
+                BigDecimal totalDebits = movements.stream()
+                        .filter(m -> "DEBIT".equals(m.getTransactionType()))
+                        .map(Movement::getAmount)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
                 totals.setTotalDebits(totalDebits);
                 accountInfo.setTotals(totals);
                 accounts.add(accountInfo);
@@ -158,7 +158,7 @@ public class ReportServiceImpl implements ReportService {
                         .setFontSize(14)
                         .setBold());
                 document.add(new Paragraph("Saldo Inicial: $" +
-                        String.format("%.2f", account.getInitialBalance()))
+                        String.format("%.2f", account.getInitialAmount()))
                         .setFontSize(10));
 
                 if (!account.getTransactions().isEmpty()) {
@@ -174,7 +174,7 @@ public class ReportServiceImpl implements ReportService {
                         table.addCell(tx.getDate().toString());
                         table.addCell(tx.getTransactionType().toString());
                         table.addCell("$" + String.format("%.2f", tx.getAmount()));
-                        table.addCell("$" + String.format("%.2f", tx.getAvailableBalance()));
+                        table.addCell("$" + String.format("%.2f", tx.getFinalAmount()));
                     }
 
                     document.add(table);
